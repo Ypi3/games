@@ -42,7 +42,9 @@ function normalize(text) {
 
 const words = LEVELS.flatMap(level => level.words.trim().split('\n').map(line => {
     const [en, fi] = line.trim().split('=');
-    return { en, fi: fi.split('|'), level: level.id };
+    // Sulkeissa olevat harvinaisemmat suomennokset hyväksytään, mutta niitä ei näytetä
+    const all = fi.split('|');
+    return { en, fi: all.map(text => text.replace(/^\((.*)\)$/, '$1')), shown: all.filter(text => !text.startsWith('(')), level: level.id };
 }));
 
 const wordsByFinnish = new Map();
@@ -62,6 +64,12 @@ function questionText(word, direction) {
 function acceptedAnswers(word, direction) {
     if (direction === 'en-fi') return word.fi;
     return [word.en, ...sharingFinnish(word.fi[0]).filter(other => other !== word).map(other => other.en)];
+}
+
+// Pelaajalle näytettävät vastaukset: tavallisimmat merkitykset, eikä kysyttyä sanaa vaikeampia sanoja
+function shownAnswers(word, direction) {
+    if (direction === 'en-fi') return word.shown;
+    return [word.en, ...sharingFinnish(word.fi[0]).filter(other => other !== word && other.level <= word.level).map(other => other.en)];
 }
 
 function isCorrect(answer, accepted, direction) {
@@ -238,9 +246,9 @@ function similarWords(word, direction) {
 function buildOptions(word, direction, accepted) {
     const tooClose = similarWords(word, direction);
 
-    // Välillä näytetään jokin muu oikea vastaus kuin tavallisin
-    const proper = accepted.filter(answer => !answer.startsWith('-'));
-    const options = [Math.random() < 0.3 && proper.length ? randomItem(proper) : accepted[0]];
+    // Alkeissa ja helpossa oikea vastaus on aina tavallisin suomennos, vaikeammilla tasoilla välillä jokin muu
+    const proper = shownAnswers(word, direction).filter(answer => !answer.startsWith('-'));
+    const options = [word.level > '2' && Math.random() < 0.3 && proper.length ? randomItem(proper) : accepted[0]];
     const used = new Set(options.map(normalize));
 
     for (const candidate of [...shuffled(levelWords()), ...shuffled(words)]) {
@@ -395,7 +403,7 @@ function submit(round, text) {
     const correct = text !== null && isCorrect(text, accepted, direction);
     record(word, direction, correct ? CORRECT : text === null ? SKIPPED : WRONG);
     const verdict = correct ? 'Oikein! ' : text === null ? '' : 'Väärin. ';
-    board.querySelector('.msg').textContent = `${verdict}${questionText(word, direction)} = ${accepted.join(', ')}`;
+    board.querySelector('.msg').textContent = `${verdict}${questionText(word, direction)} = ${shownAnswers(word, direction).join(', ')}`;
     const foot = board.querySelector('.foot');
     if (correct && readyToRemove(word, direction)) suggestRemoval(foot, [word], direction, nextRound);
     else foot.querySelector('.next').textContent = 'Seuraava sana';
@@ -476,7 +484,7 @@ function renderTyping(round) {
 function renderCards(round) {
     const { word, direction, accepted } = round;
     const question = questionText(word, direction);
-    const answer = accepted.join(', ');
+    const answer = shownAnswers(word, direction).join(', ');
     board.innerHTML = `<div class="stack"><i></i><i></i><button type="button" class="card" aria-label="${question}, käännä kortti">
         <span class="front" lang="${direction.slice(0, 2)}" style="--n:${longest(question)}">${question}</span>
         <span class="back" lang="${direction.slice(3)}" style="--n:${Math.max(longest(answer), answer.length > 40 ? 16 : 1)}">${answer}</span></button></div>
@@ -561,7 +569,7 @@ function renderTiles(round) {
         rackArea.innerHTML = rack.map((char, i) =>
             `<button type="button" class="tile${placed.includes(i) ? ' used' : ''}" data-i="${i}">${char}</button>`).join('');
         board.querySelector('.msg').textContent = won
-            ? `Oikein! ${question} = ${accepted.join(', ')}`
+            ? `Oikein! ${question} = ${shownAnswers(word, direction).join(', ')}`
             : full ? 'Ei ihan. Palauta kirjaimia painamalla niitä.'
                 : `Kokoa sana ${direction === 'en-fi' ? 'suomeksi' : 'englanniksi'}`;
 
@@ -836,7 +844,7 @@ function renderStats() {
         const row = document.createElement('tr');
         const name = row.insertCell();
         const translation = document.createElement('small');
-        translation.textContent = word.fi.join(', ');
+        translation.textContent = word.shown.join(', ');
         name.append(word.en, translation);
         [WRONG, SKIPPED, CORRECT].forEach(index => row.insertCell().textContent = stat[index]);
 
