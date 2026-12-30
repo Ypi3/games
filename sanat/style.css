@@ -42,7 +42,10 @@ button:disabled { cursor: default; }
 .space { flex: 1; min-height: 10px; }
 .two, .three { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .three { grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
-.three button { padding: 4px; }
+.three button { padding: 4px; line-height: 1.2; }
+.three.erase { grid-template-columns: 64px 1fr 1fr; }
+.erase .icon { width: 100%; }
+.soft:disabled { opacity: .55; }
 .ok { background: #1d7a43 !important; color: #fff !important; }
 .no { background: #b3192f !important; color: #fff !important; }
 
@@ -63,7 +66,13 @@ button:disabled { cursor: default; }
 .other { align-self: center; padding: 12px; margin-bottom: -8px; color: inherit; }
 
 /* Pelin yhteiset osat */
-#play-title { text-align: center; font-size: 15px; }
+.level { text-align: center; line-height: 1.2; }
+.level label { display: flex; align-items: center; justify-content: center; }
+.level select { appearance: none; min-height: 44px; padding: 0 28px 0 12px; border: 0; border-radius: 12px; background: none; field-sizing: content; text-align-last: center; font-weight: 600; cursor: pointer; }
+.level option { background: var(--ground); color: var(--text); }
+.level svg { flex: none; width: 16px; margin-left: -28px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.level small { display: block; margin-top: -8px; font-size: 14px; }
+.level small:empty { display: none; }
 .board { flex: 1; display: flex; flex-direction: column; }
 .msg { min-height: 24px; margin: 12px 0; text-align: center; font-weight: 600; overflow-wrap: anywhere; }
 .foot { min-height: 54px; }
@@ -82,8 +91,8 @@ button:disabled { cursor: default; }
 /* Kirjoitus */
 .notebook { position: relative; flex: 1; display: flex; flex-direction: column; justify-content: flex-end; min-height: 150px; margin-top: 6px; padding: 0 14px 0 52px; overflow: hidden; border-radius: 6px; font: 600 30px/48px Caveat, cursive; color: var(--primary-text); background: repeating-linear-gradient(to top, color-mix(in srgb, var(--primary-text) 25%, var(--primary)) 0 1px, var(--primary) 1px 48px); }
 .notebook::before { content: ""; position: absolute; z-index: 1; left: 40px; top: 0; bottom: 0; width: 2px; background: #d9485f; }
-/* Vanhat rivit rajautuvat ylhäältä, kirjoitusrivi pysyy näkyvissä */
-.lines { flex: 0 1 auto; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; }
+/* Vanhat rivit rajautuvat ylhäältä, kirjoitusrivi pysyy näkyvissä. "contain" estää rivejä venyttämästä sivua näppäimistön alle */
+.lines { flex: 1; contain: size; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; }
 .notebook p { flex: none; height: 48px; margin: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .notebook label { flex: none; display: flex; flex-wrap: wrap; column-gap: 10px; }
 .notebook label span { white-space: nowrap; }

@@ -364,7 +364,8 @@ function nextRound() {
     const { mode, direction, pool } = settings();
     roundKey = settingsKey();
     current = null;
-    $('play-title').textContent = levelName() + (pool === 'wrong' ? ` · väärin menneet (${wrongWords().length})` : '');
+    $('play-title').textContent = pool === 'wrong' ? `väärin menneet (${wrongWords().length})` : '';
+    $('play-level').value = settings().level;
     board.className = `board ${mode}`;
 
     if (mode === 'pairs') {
@@ -508,7 +509,8 @@ function renderTiles(round) {
     const letters = target.filter((_, i) => !fixed[i]);
     let rack = shuffled(letters);
     for (let i = 0; i < 20 && rack.join('') === letters.join(''); i++) rack = shuffled(letters);
-    let placed = []; // telineen paikkojen numerot vastauksen järjestyksessä
+    const placed = letters.map(() => null); // vastauksen paikoissa olevien telineen laattojen numerot
+    let history = []; // täytetyt paikat täyttöjärjestyksessä, viimeisin lopussa
 
     board.innerHTML = `<div class="question" lang="${direction.slice(0, 2)}" style="--n:${longest(question)}">${question}</div>
         <p class="msg" role="status"></p><div class="tiles slots"></div><div class="tiles rack"></div><div class="foot"></div>`;
@@ -517,16 +519,30 @@ function renderTiles(round) {
     const rackArea = board.querySelector('.rack');
     const foot = board.querySelector('.foot');
 
+    const put = (position, index) => {
+        placed[position] = index;
+        history = [...history.filter(other => other !== position), position];
+    };
+    const take = position => {
+        placed[position] = null;
+        history = history.filter(other => other !== position);
+    };
+    const isRight = position => placed[position] !== null && rack[placed[position]] === letters[position];
+
+    // Laittaa ensimmäiseen tyhjään tai väärään paikkaan oikean kirjaimen, tarvittaessa väärästä paikasta siirtäen
     const hint = () => {
-        let right = 0;
-        while (right < placed.length && rack[placed[right]] === letters[right]) right++;
-        placed = placed.slice(0, right);
-        if (right < letters.length) placed.push(rack.findIndex((char, i) => char === letters[right] && !placed.includes(i)));
+        const position = letters.findIndex((_, i) => !isRight(i));
+        if (position < 0) return;
+        const fits = i => rack[i] === letters[position];
+        let index = rack.findIndex((_, i) => fits(i) && !placed.includes(i));
+        if (index < 0) index = placed.find((i, at) => i !== null && fits(i) && !isRight(at));
+        if (placed.includes(index)) take(placed.indexOf(index));
+        put(position, index);
     };
 
     const draw = () => {
-        const full = placed.length === letters.length;
-        const won = full && placed.every((index, i) => rack[index] === letters[i]);
+        const full = !placed.includes(null);
+        const won = letters.every((_, i) => isRight(i));
         let position = 0;
         // Sanat omiin ryhmiinsä, jotta rivi vaihtuu sanojen välistä
         const groups = [[]];
@@ -535,7 +551,7 @@ function renderTiles(round) {
             else if (fixed[i]) groups[groups.length - 1].push('<span class="dash">-</span>');
             else {
                 const index = placed[position++];
-                groups[groups.length - 1].push(index === undefined
+                groups[groups.length - 1].push(index === null
                     ? '<span class="tile hole"></span>'
                     : `<button type="button" class="tile" data-at="${position - 1}">${rack[index]}</button>`);
             }
@@ -551,24 +567,26 @@ function renderTiles(round) {
 
         slots.querySelectorAll('button').forEach(button => {
             button.disabled = won;
-            button.addEventListener('click', () => { placed.splice(Number(button.dataset.at), 1); draw(); });
+            button.addEventListener('click', () => { take(Number(button.dataset.at)); draw(); });
         });
         rackArea.querySelectorAll('button').forEach(button => button.addEventListener('click', () => {
-            if (placed.length < letters.length) { placed.push(Number(button.dataset.i)); draw(); }
+            if (placed.includes(null)) { put(placed.indexOf(null), Number(button.dataset.i)); draw(); }
         }));
 
         foot.innerHTML = won
             ? `<div class="three"><button type="button" class="soft">En tiennyt</button><button type="button" class="soft">Tiesin</button>
                 <button type="button" class="main">Seuraava</button></div>`
-            : `<div class="two"><button type="button" class="soft">Anna kirjain</button><button type="button" class="soft">Näytä vastaus</button></div>`;
+            : `<div class="three erase"><button type="button" class="soft icon" aria-label="Pyyhi viimeisin kirjain" title="Pyyhi"${history.length ? '' : ' disabled'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h11a1.5 1.5 0 0 1 1.5 1.5v11A1.5 1.5 0 0 1 20 19H9l-6.5-7zM11.5 9.5l5 5M16.5 9.5l-5 5"/></svg></button>
+                <button type="button" class="soft">Anna kirjain</button><button type="button" class="soft">Näytä vastaus</button></div>`;
         const buttons = foot.querySelectorAll('button');
         if (won) {
             buttons[0].addEventListener('click', () => { record(word, direction, WRONG); nextRound(); });
             buttons[1].addEventListener('click', () => knewIt(word, direction, foot));
             buttons[2].addEventListener('click', nextRound); // ei muuta tilastoja eikä listaa
         } else {
-            buttons[0].addEventListener('click', () => { hint(); draw(); });
-            buttons[1].addEventListener('click', () => { letters.forEach(hint); draw(); });
+            buttons[0].addEventListener('click', () => { take(history[history.length - 1]); draw(); });
+            buttons[1].addEventListener('click', () => { hint(); draw(); });
+            buttons[2].addEventListener('click', () => { letters.forEach(hint); draw(); });
         }
     };
     draw();
@@ -887,10 +905,16 @@ function goBack() {
 
 // ---------- Tapahtumat ----------
 
-$('stats-level').append(...LEVELS.map(level => new Option(level.name, level.id)), new Option('Kaikki tasot', 'all'));
+['stats-level', 'play-level'].forEach(id =>
+    $(id).append(...LEVELS.map(level => new Option(level.name, level.id)), new Option('Kaikki tasot', 'all')));
 $('themes').innerHTML = Object.entries(THEMES).map(([name, colors]) => `<button type="button" data-theme="${name}" aria-label="${name}" title="${name}">
     <i style="background:conic-gradient(${colors[4]} 0 25%,${colors[2]} 0 50%,${colors[0]} 0)"></i></button>`).join('');
 
+$('play-level').addEventListener('change', e => {
+    settings().level = e.target.value;
+    save();
+    nextRound();
+});
 chooseFrom('levels', 'level', 'level');
 chooseFrom('modes', 'mode', 'mode');
 $('start').addEventListener('click', () => {
