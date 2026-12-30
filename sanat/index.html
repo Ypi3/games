@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="fi">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="icon" href="icon.svg?v=2" type="image/svg+xml">
+        <link rel="icon" sizes="192x192" href="icon-192.png?v=2">
+        <link rel="icon" sizes="512x512" href="icon-512.png?v=2">
+        <link rel="apple-touch-icon" href="icon-192.png?v=2">
+        <link rel="manifest" href="manifest.webmanifest">
+        <title>Sanapeli</title>
+        <style>
+            * {
+                box-sizing: border-box;
+            }
+
+            [hidden] {
+                display: none !important;
+            }
+
+            body {
+                margin: 0;
+                padding: 12px;
+                font-family: Arial, sans-serif;
+                color: #222;
+                background-color: #f4f4f4;
+            }
+
+            main {
+                max-width: 760px;
+                margin: 0 auto;
+                padding: 20px;
+                text-align: center;
+                background-color: #fff;
+                border-radius: 10px;
+                box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            }
+
+            button, select, input {
+                min-height: 44px;
+                padding: 8px 14px;
+                border: 1px solid #aaa;
+                border-radius: 5px;
+                font: inherit;
+                font-size: 16px;
+            }
+
+            select, input {
+                background-color: #fff;
+                color: #222;
+            }
+
+            button {
+                border-color: transparent;
+                background-color: #0069d9;
+                color: #fff;
+                cursor: pointer;
+            }
+
+            button:hover:enabled {
+                background-color: #0053ad;
+            }
+
+            :focus-visible {
+                outline: 3px solid #ffb300;
+                outline-offset: 2px;
+            }
+
+            .choices {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+                gap: 8px;
+            }
+
+            .choices select {
+                width: 100%;
+            }
+
+            #question {
+                margin: 28px 0 20px;
+                font-size: 32px;
+                font-weight: bold;
+                overflow-wrap: anywhere;
+            }
+
+            #answers {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+                gap: 8px;
+            }
+
+            .answer-button {
+                overflow-wrap: anywhere;
+                hyphens: auto;
+            }
+
+            .answer-button:disabled {
+                background-color: #ddd;
+                color: #444;
+                cursor: default;
+            }
+
+            .answer-button.correct:disabled {
+                background-color: #1e7e34;
+                color: #fff;
+            }
+
+            .answer-button.wrong:disabled {
+                background-color: #c82333;
+                color: #fff;
+            }
+
+            #typing-form {
+                display: flex;
+                gap: 8px;
+                max-width: 420px;
+                margin: 0 auto;
+            }
+
+            #typed-answer {
+                flex: 1;
+                min-width: 0;
+            }
+
+            #feedback {
+                min-height: 48px;
+                margin: 16px 0 8px;
+                font-size: 18px;
+            }
+
+            .correct-text {
+                color: #1e7e34;
+            }
+
+            .wrong-text {
+                color: #b21f2d;
+            }
+
+            #suggestion {
+                margin-bottom: 16px;
+                padding: 12px;
+                border-radius: 5px;
+                background-color: #fff4d6;
+            }
+
+            #suggestion p {
+                margin: 0 0 10px;
+            }
+
+            .score {
+                margin: 20px 0 6px;
+            }
+
+            .topbar {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 12px;
+            }
+
+            #summary {
+                color: #555;
+                text-align: left;
+            }
+
+            #settings-menu {
+                width: min(480px, calc(100vw - 24px));
+                padding: 20px;
+                border: none;
+                border-radius: 10px;
+                color: #222;
+            }
+
+            #settings-menu::backdrop {
+                background-color: rgba(0, 0, 0, 0.5);
+            }
+
+            #settings-menu h2 {
+                margin: 0;
+            }
+
+            #settings-menu section {
+                margin: 16px 0;
+                padding-top: 4px;
+                border-top: 1px solid #ddd;
+            }
+
+            #settings-menu h3 {
+                margin: 10px 0;
+                font-size: 16px;
+            }
+
+            #settings-menu p {
+                margin: 8px 0;
+            }
+
+            #settings-menu a, #settings-menu summary {
+                display: inline-block;
+                padding: 8px 0;
+            }
+
+            #settings-menu summary {
+                display: list-item;
+                cursor: pointer;
+            }
+
+            .setting {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 12px;
+                margin-bottom: 10px;
+            }
+
+            .setting small {
+                display: block;
+                color: #555;
+            }
+
+            .setting select {
+                width: 180px;
+                padding: 8px;
+                flex-shrink: 0;
+            }
+
+            .setting input {
+                width: 80px;
+                flex-shrink: 0;
+            }
+
+            .filters {
+                margin: 16px 0;
+            }
+
+            .filters input {
+                width: 100%;
+            }
+
+            #stats-table {
+                width: 100%;
+                border-collapse: collapse;
+            }
+
+            #stats-table th {
+                position: sticky;
+                top: 0;
+                padding: 0;
+                background-color: #fff;
+                border-bottom: 2px solid #aaa;
+            }
+
+            #stats-table th button {
+                width: 100%;
+                padding: 4px 2px;
+                background: none;
+                color: #0053ad;
+                font-size: 14px;
+            }
+
+            #stats-table th:first-child button {
+                text-align: left;
+            }
+
+            #stats-table th[aria-sort] button {
+                font-weight: bold;
+                text-decoration: underline;
+            }
+
+            #stats-table td {
+                padding: 6px 2px;
+                border-bottom: 1px solid #ddd;
+            }
+
+            #stats-table td:first-child {
+                text-align: left;
+                overflow-wrap: anywhere;
+            }
+
+            #stats-table small {
+                display: block;
+                color: #555;
+            }
+
+            #stats-table input {
+                width: 24px;
+                min-height: 24px;
+                margin: 0;
+                vertical-align: middle;
+            }
+
+            #stats-more {
+                margin-top: 16px;
+            }
+
+            .settings-buttons {
+                display: grid;
+                gap: 8px;
+                margin-top: 16px;
+            }
+
+            #delete-score {
+                background-color: #b21f2d;
+            }
+        </style>
+    </head>
+    <body>
+        <main id="game-view">
+            <div class="topbar">
+                <span id="summary"></span>
+                <button type="button" id="settings-button">Asetukset</button>
+            </div>
+
+            <div id="game">
+                <div id="question"></div>
+                <div id="answers"></div>
+                <form id="typing-form" hidden>
+                    <input type="text" id="typed-answer" aria-label="Vastaus" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+                    <button id="check-button">Tarkista</button>
+                </form>
+                <div id="feedback" role="status"></div>
+                <div id="suggestion" hidden>
+                    <p id="suggestion-text"></p>
+                    <button type="button" id="remove-word">Poista listalta</button>
+                    <button type="button" id="keep-word">Pidä listalla</button>
+                </div>
+                <button type="button" id="next-button">Näytä vastaus</button>
+            </div>
+
+            <div id="empty" hidden>
+                <p>Tällä tasolla ei ole väärin menneitä sanoja.</p>
+                <button type="button" id="play-all">Pelaa kaikkia sanoja</button>
+            </div>
+
+            <div class="score">
+                Oikein: <span id="correct-count">0</span> |
+                Väärin: <span id="wrong-count">0</span> |
+                Ohitettu: <span id="skipped-count">0</span>
+            </div>
+        </main>
+
+        <main id="stats-view" hidden>
+            <div class="topbar">
+                <a href="#">← Takaisin peliin</a>
+            </div>
+            <h1>Vastatut sanat</h1>
+            <div class="choices filters">
+                <select id="stats-level" aria-label="Vaikeustaso"></select>
+                <select id="stats-pool" aria-label="Näytettävät sanat">
+                    <option value="all">Kaikki vastatut</option>
+                    <option value="wrong">Väärin menneiden lista</option>
+                </select>
+                <select id="stats-direction" aria-label="Kielisuunta">
+                    <option value="en-fi">Englanti → suomi</option>
+                    <option value="fi-en">Suomi → englanti</option>
+                </select>
+                <input type="search" id="stats-search" placeholder="Hae sanaa" aria-label="Hae sanaa" autocomplete="off">
+            </div>
+            <p id="stats-count" role="status"></p>
+            <table id="stats-table">
+                <thead>
+                    <tr>
+                        <th scope="col" data-sort="word"><button type="button">Sana</button></th>
+                        <th scope="col" data-sort="wrong"><button type="button">Väärin</button></th>
+                        <th scope="col" data-sort="skipped"><button type="button">Ohitettu</button></th>
+                        <th scope="col" data-sort="correct"><button type="button">Oikein</button></th>
+                        <th scope="col" data-sort="listed"><button type="button">Listalla</button></th>
+                    </tr>
+                </thead>
+                <tbody id="stats-rows"></tbody>
+            </table>
+            <button type="button" id="stats-more">Näytä lisää</button>
+        </main>
+
+        <dialog id="settings-menu" aria-labelledby="settings-title">
+            <div class="topbar">
+                <h2 id="settings-title">Asetukset</h2>
+                <button type="button" id="close-settings-button">Valmis</button>
+            </div>
+
+            <section>
+                <h3>Mitä pelataan</h3>
+                <div class="setting">
+                    <label for="level-select">Vaikeustaso</label>
+                    <select id="level-select"></select>
+                </div>
+                <div class="setting">
+                    <label for="pool-select">Sanat</label>
+                    <select id="pool-select">
+                        <option value="all">Kaikki sanat</option>
+                        <option value="wrong">Väärin menneet</option>
+                    </select>
+                </div>
+                <div class="setting">
+                    <label for="direction-select">Kielisuunta</label>
+                    <select id="direction-select">
+                        <option value="en-fi">Englanti → suomi</option>
+                        <option value="fi-en">Suomi → englanti</option>
+                    </select>
+                </div>
+            </section>
+
+            <section>
+                <h3>Vastaaminen</h3>
+                <div class="setting">
+                    <label for="input-select">Vastaustapa</label>
+                    <select id="input-select">
+                        <option value="choice">Vaihtoehdot</option>
+                        <option value="typing">Kirjoita itse</option>
+                    </select>
+                </div>
+                <div class="setting" id="options-setting">
+                    <label for="options-count">Vaihtoehtojen määrä</label>
+                    <input type="number" id="options-count" min="2" max="50" inputmode="numeric">
+                </div>
+                <div class="setting">
+                    <label for="streak-count">Oikein peräkkäin
+                        <small>Sen jälkeen ehdotetaan sanan poistamista väärin menneistä</small>
+                    </label>
+                    <input type="number" id="streak-count" min="1" max="20" inputmode="numeric">
+                </div>
+            </section>
+
+            <section>
+                <h3>Edistyminen</h3>
+                <p id="known"></p>
+                <p id="totals"></p>
+                <p><a href="#sanat" id="stats-link">Vastatut sanat</a></p>
+                <details>
+                    <summary>Varmuuskopio ja nollaus</summary>
+                    <div class="settings-buttons">
+                        <button type="button" id="export-data">Tallenna varmuuskopio</button>
+                        <button type="button" id="import-data">Palauta varmuuskopio</button>
+                        <input type="file" id="import-file" accept=".json,application/json" hidden>
+                        <button type="button" id="delete-score">Nollaa pisteet</button>
+                    </div>
+                </details>
+            </section>
+
+            <a href="../index.html">Kaikki pelit</a>
+        </dialog>
+
+        <!-- Kasvata v-numeroa, kun muutat tiedostoja: selain hakee silloin uudet versiot heti -->
+        <script src="words.js?v=4"></script>
+        <script src="app.js?v=4"></script>
+    </body>
+</html>
