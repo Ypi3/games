@@ -745,7 +745,7 @@ function applyColors() {
 function renderMenu() {
     const { level, mode, pool } = settings();
     const wrong = pool === 'wrong';
-    $('pool-note').hidden = !wrong;
+    document.querySelectorAll('#pool button').forEach(button => button.setAttribute('aria-pressed', button.dataset.pool === pool));
     $('levels').innerHTML = [...LEVELS.map(item => item.id), 'all'].map(id => {
         const list = id === 'all' ? words : words.filter(word => word.level === id);
         const done = list.filter(word => statOf(word)[CORRECT] > 0).length;
@@ -772,7 +772,6 @@ function renderSettings() {
     renderReset();
     const s = settings();
     $('direction-value').textContent = s.direction === 'en-fi' ? 'englanti → suomi' : 'suomi → englanti';
-    $('pool-value').textContent = s.pool === 'wrong' ? 'väärin menneet' : 'kaikki';
     $('options-value').textContent = s.options;
     $('streak-value').textContent = s.streak;
     $('default-colors').setAttribute('aria-pressed', s.colors === 'default');
@@ -935,12 +934,8 @@ document.querySelectorAll('[data-back]').forEach(button => button.addEventListen
 window.addEventListener('popstate', showView);
 
 $('direction').addEventListener('click', () => changeSetting('direction', settings().direction === 'en-fi' ? 'fi-en' : 'en-fi'));
-$('pool').addEventListener('click', () => changeSetting('pool', settings().pool === 'all' ? 'wrong' : 'all'));
-$('play-all').addEventListener('click', () => {
-    changeSetting('pool', 'all');
-    renderMenu();
-    $('start').focus();
-});
+chooseFrom('pool', 'pool', 'pool');
+$('pool').addEventListener('click', renderMenu);
 [['options', 2, 50], ['streak', 1, 20]].forEach(([key, min, max]) =>
     document.querySelectorAll(`[data-step="${key}"]`).forEach(button => button.addEventListener('click', () =>
         changeSetting(key, clamp(settings()[key] + Number(button.dataset.by), min, max, min)))));

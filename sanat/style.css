@@ -50,19 +50,19 @@ button:disabled { cursor: default; }
 .no { background: #b3192f !important; color: #fff !important; }
 
 /* Päävalikko */
-#levels { display: grid; gap: 8px; margin-top: 8px; }
+#levels { display: grid; gap: 5px; margin-top: 4px; }
 #levels button { display: grid; grid-template-columns: 1fr auto; align-items: center; padding: 9px 14px 11px; border-radius: 14px; background: var(--primary); color: var(--primary-text); text-align: left; font-weight: 700; }
 #levels small { font-size: 14px; font-weight: 400; }
 #levels [aria-pressed=true] { background: var(--accent); color: var(--accent-text); }
 .bar { grid-column: 1 / -1; height: 6px; margin-top: 5px; border-radius: 6px; overflow: hidden; background: color-mix(in srgb, currentColor 22%, transparent); }
 .bar i { display: block; height: 100%; background: currentColor; }
-#modes { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 6px 0 12px; }
+#modes { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 0 0 12px; }
 #modes button { display: grid; justify-items: center; gap: 3px; padding: 8px 0; border-radius: 12px; background: var(--primary); color: var(--primary-text); font-size: 13px; font-weight: 600; }
 #modes svg { width: 30px; height: 30px; }
 #modes [aria-pressed=true] { background: var(--accent); color: var(--accent-text); }
-#pool-note { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-weight: 600; }
-#pool-note button { flex: none; border-radius: 12px; background: var(--primary); color: var(--primary-text); font-weight: 700; }
-#levels:has(~ #pool-note:not([hidden])) { gap: 5px; margin-top: 4px; }
+#pool { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+#pool button { border-radius: 12px; background: var(--primary); color: var(--primary-text); font-weight: 600; }
+#pool [aria-pressed=true] { background: var(--accent); color: var(--accent-text); }
 .other { align-self: center; padding: 12px; margin-bottom: -8px; color: inherit; }
 
 /* Pelin yhteiset osat */
