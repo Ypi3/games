@@ -1,0 +1,209 @@
+@font-face { font-family: Figtree; src: url(fonts/figtree.woff2) format("woff2"); font-weight: 400 800; font-display: swap; }
+@font-face { font-family: Caveat; src: url(fonts/caveat.woff2) format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Playfair Display"; src: url(fonts/playfair.woff2) format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: Rubik; src: url(fonts/rubik.woff2) format("woff2"); font-weight: 700; font-display: swap; }
+
+/* Värit (--ground, --text, --primary, ...) asettaa app.js */
+
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+
+body {
+    margin: 0;
+    font: 16px/1.4 Figtree, system-ui, sans-serif;
+    color: var(--text);
+    background: var(--ground);
+    -webkit-tap-highlight-color: transparent;
+}
+
+main {
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    max-width: 520px;
+    min-height: min(var(--height, 100vh), 860px);
+    margin: 0 auto;
+    padding: max(12px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
+}
+
+h1 { margin: 0; font-size: 30px; line-height: 1.1; font-weight: 800; }
+
+button, input, select { font: inherit; color: inherit; }
+button { min-height: 46px; padding: 6px 12px; border: 0; background: none; cursor: pointer; touch-action: manipulation; }
+button:disabled { cursor: default; }
+:focus-visible { outline: 3px solid #ff9d00; outline-offset: 2px; }
+
+.main { width: 100%; min-height: 54px; border-radius: 14px; background: var(--accent); color: var(--accent-text); font-weight: 700; }
+.soft { min-height: 54px; border-radius: 14px; background: var(--primary); color: var(--primary-text); font-weight: 600; }
+.icon { flex: none; display: grid; place-items: center; width: 46px; padding: 0; }
+.icon svg { width: 26px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.text { font-weight: 700; }
+.topbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 50px; }
+.space { flex: 1; min-height: 10px; }
+.two, .three { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.three { grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+.three button { padding: 4px; }
+.ok { background: #1d7a43 !important; color: #fff !important; }
+.no { background: #b3192f !important; color: #fff !important; }
+
+/* Päävalikko */
+#levels { display: grid; gap: 8px; margin-top: 8px; }
+#levels button { display: grid; grid-template-columns: 1fr auto; align-items: center; padding: 9px 14px 11px; border-radius: 14px; background: var(--primary); color: var(--primary-text); text-align: left; font-weight: 700; }
+#levels small { font-size: 14px; font-weight: 400; }
+#levels [aria-pressed=true] { background: var(--accent); color: var(--accent-text); }
+.bar { grid-column: 1 / -1; height: 6px; margin-top: 5px; border-radius: 6px; overflow: hidden; background: color-mix(in srgb, currentColor 22%, transparent); }
+.bar i { display: block; height: 100%; background: currentColor; }
+#modes { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 6px 0 12px; }
+#modes button { display: grid; justify-items: center; gap: 3px; padding: 8px 0; border-radius: 12px; background: var(--primary); color: var(--primary-text); font-size: 13px; font-weight: 600; }
+#modes svg { width: 30px; height: 30px; }
+#modes [aria-pressed=true] { background: var(--accent); color: var(--accent-text); }
+#pool-note { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-weight: 600; }
+#pool-note button { flex: none; border-radius: 12px; background: var(--primary); color: var(--primary-text); font-weight: 700; }
+#levels:has(~ #pool-note:not([hidden])) { gap: 5px; margin-top: 4px; }
+.other { align-self: center; padding: 12px; margin-bottom: -8px; color: inherit; }
+
+/* Pelin yhteiset osat */
+#play-title { text-align: center; font-size: 15px; }
+.board { flex: 1; display: flex; flex-direction: column; }
+.msg { min-height: 24px; margin: 12px 0; text-align: center; font-weight: 600; overflow-wrap: anywhere; }
+.foot { min-height: 54px; }
+.suggestion { padding: 12px; border-radius: 14px; background: var(--primary); color: var(--primary-text); }
+.suggestion p { margin: 0 0 10px; }
+.suggestion .soft { background: color-mix(in srgb, currentColor 14%, transparent); }
+.empty { margin: auto 0; text-align: center; font-size: 18px; }
+
+/* Valinta */
+.bubble { position: relative; align-self: center; max-width: 100%; margin: auto; padding: 26px 32px; border-radius: 30px; background: var(--primary); color: var(--primary-text); text-align: center; line-height: 1.1; font-weight: 800; font-size: min(42px, calc(130cqw / var(--n))); }
+.bubble::after { content: ""; position: absolute; left: 36px; bottom: -22px; border: solid transparent; border-width: 24px 26px 0 0; border-top-color: var(--primary); }
+.options { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 36px; }
+.option { border-radius: 16px; background: var(--primary); color: var(--primary-text); font-weight: 700; overflow-wrap: anywhere; hyphens: auto; }
+.option:disabled:not(.ok, .no) { opacity: .6; }
+
+/* Kirjoitus */
+.notebook { position: relative; flex: 1; display: flex; flex-direction: column; justify-content: flex-end; min-height: 150px; margin-top: 6px; padding: 0 14px 0 52px; overflow: hidden; border-radius: 6px; font: 600 30px/48px Caveat, cursive; color: var(--primary-text); background: repeating-linear-gradient(to top, color-mix(in srgb, var(--primary-text) 25%, var(--primary)) 0 1px, var(--primary) 1px 48px); }
+.notebook::before { content: ""; position: absolute; z-index: 1; left: 40px; top: 0; bottom: 0; width: 2px; background: #d9485f; }
+/* Vanhat rivit rajautuvat ylhäältä, kirjoitusrivi pysyy näkyvissä */
+.lines { flex: 0 1 auto; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; }
+.notebook p { flex: none; height: 48px; margin: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.notebook label { flex: none; display: flex; flex-wrap: wrap; column-gap: 10px; }
+.notebook label span { white-space: nowrap; }
+.notebook input { flex: 1 1 130px; height: 48px; padding: 0; border: 0; border-radius: 0; background: none; }
+.notebook input:focus { outline: none; }
+.notebook .struck { text-decoration: line-through; }
+.red { color: color-mix(in srgb, #c01f38 82%, var(--primary-text)); }
+
+/* Kortit */
+.stack { position: relative; flex: 1; min-height: 260px; margin: 14px 26px 12px; perspective: 1100px; }
+.stack > i { position: absolute; inset: 0; border-radius: 20px; background: color-mix(in srgb, var(--primary) 86%, #000); box-shadow: 0 3px 8px #0004; transform: rotate(-4deg); }
+.stack > i + i { transform: rotate(3deg); }
+.card { position: absolute; inset: 0; width: 100%; padding: 0; border-radius: 20px; transform-style: preserve-3d; transition: transform .45s; }
+.card.open { transform: rotateY(180deg); }
+.card span { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; border-radius: 20px; backface-visibility: hidden; -webkit-backface-visibility: hidden; background: var(--primary); color: var(--primary-text); box-shadow: 0 8px 20px #0005; font: 700 min(42px, calc(115cqw / var(--n)))/1.15 "Playfair Display", Georgia, serif; }
+.card span::before { content: ""; position: absolute; inset: 12px; border: 1.5px solid var(--accent); border-radius: 12px; }
+.card .back { transform: rotateY(180deg); background: var(--accent); color: var(--accent-text); }
+.card .back::before { border-color: currentColor; }
+
+/* Kirjainlaatat */
+.question { margin-top: 20px; text-align: center; line-height: 1.1; font-weight: 800; font-size: min(42px, calc(150cqw / var(--n))); }
+.tiles { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.slots { flex: 1; align-content: center; gap: 14px 26px; padding: 8px 0; }
+.tile { display: grid; place-items: center; width: 46px; height: 52px; padding: 0; border-radius: 8px; background: var(--primary); color: var(--primary-text); box-shadow: inset 0 -4px 0 color-mix(in srgb, var(--primary-text) 25%, transparent); font: 700 25px/1 Rubik, sans-serif; text-transform: uppercase; }
+.small .tile { width: 36px; height: 42px; font-size: 20px; }
+.small .tiles, .small .rack { gap: 6px; }
+.hole { background: var(--soft); box-shadow: inset 0 3px 5px #0004; }
+.dash { align-self: center; font-size: 28px; font-weight: 700; }
+.used { visibility: hidden; }
+.won .tile { background: var(--accent); color: var(--accent-text); }
+.rack { align-content: center; min-height: 146px; margin: 12px -18px 14px; padding: 16px; border-top: 2px solid var(--soft); }
+
+/* Parit */
+.grid { position: relative; flex: 1; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(82px, 1fr); gap: 9px 62px; margin-bottom: 14px; }
+.grid > svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.pair { position: relative; display: grid; }
+.word { padding: 2px 4px; border-radius: 16px; background: var(--primary); color: var(--primary-text); font-weight: 700; font-size: clamp(13px, calc(70cqw / var(--n)), 18px); line-height: 1.15; overflow-wrap: anywhere; hyphens: auto; }
+.word.selected { background: var(--accent); color: var(--accent-text); }
+.marks { display: none; }
+.found .word { background: var(--pair); color: #fff; cursor: default; }
+.found[data-side="0"] .word { padding-bottom: 46px; }
+.found .marks { position: absolute; left: 0; right: 0; bottom: 2px; display: flex; justify-content: center; gap: 8px; }
+.marks button { position: relative; display: grid; place-items: center; width: 44px; height: 44px; min-height: 0; padding: 0; border-radius: 50%; color: #fff; }
+.marks button::before { content: ""; position: absolute; width: 34px; height: 34px; border: 2px solid #fff; border-radius: 50%; }
+.marks svg { z-index: 1; width: 20px; height: 20px; }
+.marks [aria-pressed=true] { color: #17181a; }
+.marks [aria-pressed=true]::before { background: #fff; }
+
+/* Asetukset */
+.list { margin-top: 14px; border-radius: 18px; background: var(--primary); color: var(--primary-text); }
+.list > * { display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; min-height: 54px; padding: 4px 16px; text-align: left; }
+.list > * + * { border-top: 1px solid color-mix(in srgb, currentColor 18%, transparent); }
+.list b { font-weight: 600; }
+.list small { display: block; font-size: 14px; font-weight: 400; }
+.stepper { flex: none; display: flex; align-items: center; margin-right: -8px; }
+.stepper button { width: 44px; min-height: 44px; padding: 0; border-radius: 50%; background: color-mix(in srgb, currentColor 14%, transparent); font-size: 22px; line-height: 1; }
+.stepper output { min-width: 40px; text-align: center; font-weight: 700; }
+.toggle { display: flex; gap: 6px; margin-right: -8px; }
+.toggle button { border-radius: 12px; font-weight: 600; background: color-mix(in srgb, currentColor 14%, transparent); }
+.toggle [aria-pressed=true] { background: var(--accent); color: var(--accent-text); }
+#themes { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); justify-items: center; gap: 2px; padding: 8px 10px; }
+#themes button { display: grid; place-items: center; width: 100%; max-width: 46px; min-height: 46px; padding: 0; }
+#themes i { width: 34px; height: 34px; border-radius: 50%; box-shadow: 0 0 0 2px color-mix(in srgb, currentColor 40%, transparent); }
+#themes [aria-pressed=true] i { box-shadow: 0 0 0 2px var(--primary), 0 0 0 5px currentColor; }
+#own { padding: 10px 12px; }
+#own label { flex: 1; display: grid; justify-items: center; gap: 4px; font-size: 14px; cursor: pointer; }
+#own input { width: 100%; height: 44px; padding: 4px; border: 1px solid color-mix(in srgb, currentColor 50%, transparent); border-radius: 10px; background: none; cursor: pointer; }
+
+#delete-score svg { width: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s; }
+#delete-score[aria-expanded=true] svg { transform: rotate(180deg); }
+#delete-levels { display: block; padding: 0; }
+#delete-levels button { display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 48px; padding: 4px 16px 4px 32px; }
+#delete-levels button:disabled { opacity: .55; }
+
+/* Vastatut sanat */
+.filters { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+.filters > * { width: 100%; min-height: 46px; padding: 0 10px; border: 0; border-radius: 12px; background: var(--primary); color: var(--primary-text); }
+.filters ::placeholder { color: inherit; opacity: .75; }
+#stats-count { margin: 12px 0; text-align: center; }
+#stats-table { width: 100%; border-collapse: separate; border-spacing: 0; border-radius: 14px; background: var(--primary); color: var(--primary-text); text-align: center; }
+#stats-table th { position: sticky; top: 0; padding: 0; border-bottom: 2px solid color-mix(in srgb, currentColor 40%, transparent); background: var(--primary); }
+#stats-table th:first-child { border-top-left-radius: 14px; }
+#stats-table th:last-child { border-top-right-radius: 14px; }
+#stats-table th button { width: 100%; padding: 4px 2px; font-size: 13px; font-weight: 600; }
+#stats-table th:first-child button, #stats-table td:first-child { padding-left: 14px; text-align: left; overflow-wrap: anywhere; }
+#stats-table th[aria-sort] button { font-weight: 800; text-decoration: underline; }
+#stats-table td { padding: 6px 2px; border-bottom: 1px solid color-mix(in srgb, currentColor 14%, transparent); }
+#stats-table small { display: block; font-size: 14px; }
+#stats-table input { width: 24px; height: 24px; margin: 4px; accent-color: var(--accent); vertical-align: middle; }
+#stats-more { margin-top: 16px; }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* Tietokone: peli on oma paneelinsa, ja ympäristö on siitä johdettu hillitty sävy */
+@media (min-width: 700px) and (min-height: 560px) {
+    body {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        min-height: 100vh;
+        padding: 24px;
+        background: color-mix(in srgb, var(--ground) 30%, #777);
+    }
+    main {
+        flex: none;
+        width: 100%;
+        max-width: 620px;
+        min-height: min(calc(var(--height, 100vh) - 48px), 860px);
+        padding: 20px 32px 28px;
+        border-radius: 28px;
+        background: var(--ground);
+        box-shadow: 0 1px 3px #0003, 0 18px 50px #0004;
+    }
+    .rack { margin-inline: -32px; }
+}
+
+/* Tarkemmat sävyt selaimille, jotka osaavat laskea värin toisesta väristä */
+@supports (color: oklch(from red calc(l * .5) c h)) {
+    .red { color: oklch(from var(--primary-text) clamp(.5, l, .8) .16 18); }
+    @media (min-width: 700px) and (min-height: 560px) {
+        body { background: oklch(from var(--ground) calc(l * .84) calc(c * .22) h); }
+    }
+}
